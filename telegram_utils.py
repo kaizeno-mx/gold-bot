@@ -9,7 +9,7 @@ def send(text: str) -> bool:
     payload = {
         "chat_id": TELEGRAM_CHANNEL_ID,
         "text": text,
-        "parse_mode": "Markdown",
+        "parse_mode": "HTML",
         "disable_web_page_preview": True,
     }
     try:
@@ -30,9 +30,9 @@ def format_gold_signal(s: dict) -> str:
     bias_emoji = "📈" if s["bias_score"] > 0 else "📉" if s["bias_score"] < 0 else "➖"
 
     setup_tag = s.get("setup", "unknown")
-    setup_line = f"🎯 *Setup:* `{setup_tag}`\n"
+    setup_line = f"🎯 <b>Setup:</b> <code>{setup_tag}</code>\n"
     if s.get("setup_details"):
-        setup_line += "\n".join(f"  • {d}" for d in s["setup_details"]) + "\n"
+        setup_line += "\n".join(f"  • <code>{d}</code>" for d in s["setup_details"]) + "\n"
 
     reasons = "\n".join(f"  • {r}" for r in s["reasons"] if not r.startswith("+0"))
     bias_reasons = "\n".join(f"  • {r}" for r in s.get("bias_reasons", [])[:6])
@@ -42,30 +42,30 @@ def format_gold_signal(s: dict) -> str:
         p = s["plan"]
         plan_text = (
             f"\n━━━━━━━━━━━━━━━━━━\n"
-            f"📋 *Gold Trade Plan*\n"
-            f"  Entry: `{p['entry']}`\n"
-            f"  Stop: `{p['stop']}`\n"
-            f"  TP1 (+3R): `{p['tp1']}`\n"
-            f"  TP2 (+4.5R): `{p['tp2']}`\n"
-            f"  TP3 (+5R): `{p['tp3']}`\n"
-            f"  Risk: `{p['risk_points']}` pts\n"
+            f"📋 <b>Gold Trade Plan</b>\n"
+            f"  Entry: <code>{p['entry']}</code>\n"
+            f"  Stop: <code>{p['stop']}</code>\n"
+            f"  TP1 (+3R): <code>{p['tp1']}</code>\n"
+            f"  TP2 (+4.5R): <code>{p['tp2']}</code>\n"
+            f"  TP3 (+5R): <code>{p['tp3']}</code>\n"
+            f"  Risk: <code>{p['risk_points']}</code> pts\n"
         )
 
     return (
-        f"🥇 {emoji} *GOLD* {s['direction']}  —  *{s['confidence']}%*\n"
-        f"`{conf_bar}`\n"
+        f"🥇 {emoji} <b>GOLD {s['direction']}</b>  —  <b>{s['confidence']}%</b>\n"
+        f"<code>{conf_bar}</code>\n"
         f"━━━━━━━━━━━━━━━━━━\n"
-        f"{bias_emoji} *Bias: {s['bias_label']} @ {s['bias_score']:+.2f}*\n"
-        f"`{bias_bar}`\n"
+        f"{bias_emoji} <b>Bias: {s['bias_label']} @ {s['bias_score']:+.2f}</b>\n"
+        f"<code>{bias_bar}</code>\n"
         f"{setup_line}"
-        f"🕐 {s['session']} | 💰 `{s['price']}`\n"
+        f"🕐 {s['session']} | 💰 <code>{s['price']}</code>\n"
         f"📊 {s['regime']} | VIX {s['vix']} ({s['vix_trend']})\n"
         f"💵 DXY: {s['dxy_trend']}\n"
         f"{plan_text}"
         f"━━━━━━━━━━━━━━━━━━\n"
-        f"*Signal:*\n{reasons}\n"
+        f"<b>Signal:</b>\n{reasons}\n"
         f"━━━━━━━━━━━━━━━━━━\n"
-        f"*Bias drivers:*\n{bias_reasons}\n"
+        f"<b>Bias drivers:</b>\n{bias_reasons}\n"
         f"━━━━━━━━━━━━━━━━━━\n"
-        f"_Gold Specialist — human filter required._"
+        f"<i>Gold Specialist — human filter required.</i>"
     )
